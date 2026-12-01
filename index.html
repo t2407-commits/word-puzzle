@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>도전! 가로세로 낱말 퍼즐</title>
+<style>
+:root{--ink:#3a2e22;--sub:#7a6a58;--teal:#3fb8b0;--cell:#dff2f1;--blk:#f1d9b0;--red:#e03131;--sel:#fff3a8}
+*{box-sizing:border-box}body{margin:0;word-break:keep-all;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;background:#fbf3e4;color:var(--ink)}
+header{max-width:860px;margin:auto;padding:16px 20px 6px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{background:var(--teal);color:#fff;font-weight:900;border-radius:999px;padding:8px 16px;font-size:15px}
+h1{margin:0;font-size:26px;letter-spacing:-0.5px}
+.bar{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{font-family:inherit;border:none;border-radius:12px;padding:9px 14px;font-size:14.5px;font-weight:700;cursor:pointer;background:#fff;color:var(--ink);box-shadow:0 1px 0 #e6d3b3}
+.btn.t{background:var(--teal);color:#fff}.btn.o{background:#f59f00;color:#fff}.btn.r{color:var(--red)}
+.score{font-weight:800;background:#fff;border-radius:12px;padding:8px 12px;font-size:14.5px}
+.guide{max-width:860px;margin:4px auto 0;padding:0 20px;font-size:14.5px;color:var(--sub)}
+.how{max-width:820px;margin:8px auto 0;background:#fff;border-radius:18px;padding:12px 16px;box-shadow:0 1px 0 #e6d3b3}
+.howhd{display:flex;align-items:center;justify-content:space-between}.howhd b{font-size:15px;color:#3fb8b0;letter-spacing:-.2px}
+.howhd button{font-family:inherit;border:none;background:#f6efe2;border-radius:8px;padding:4px 10px;font-size:12.5px;cursor:pointer;color:#7a6a58;font-weight:700}
+.steps{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(max-width:700px){.steps{grid-template-columns:repeat(2,1fr)}}
+.steps li{display:flex;gap:9px;align-items:flex-start;background:#fbf6ec;border-radius:12px;padding:10px}
+.steps .no{flex:none;width:26px;height:26px;border-radius:50%;background:#f08c00;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:14px}
+.steps b{font-size:15px}.steps p{margin:3px 0 0;font-size:12.8px;color:#7a6a58;line-height:1.5}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13px;color:#5a4a38;align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:18px;height:18px;border-radius:4px;border:1px solid #c9b28e;display:inline-block}
+.legend .sep{width:1px;height:16px;background:#e6d3b3}
+.board{position:relative;max-width:820px;margin:10px auto 30px;background:#f3dfbd;border-radius:22px;padding:18px}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);border:2px solid #8a7458;background:#8a7458}
+.c{aspect-ratio:1;position:relative;background:var(--blk);border:1px solid #b89c76;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:clamp(15px,3.6vw,32px);user-select:none}
+.c.w{background:var(--cell);cursor:pointer}
+.c.on{background:var(--sel)}.c.cur{outline:3px solid #f08c00;outline-offset:-3px;z-index:1;background:#ffe066}
+.c .n{position:absolute;left:2px;top:2px;font-size:clamp(9px,1.3vw,12px);font-weight:800;color:#fff;background:#8f8f8f;border-radius:50%;width:1.5em;height:1.5em;display:flex;align-items:center;justify-content:center}
+.c .ch{color:#2a2a2a}.c .ch.rev{color:var(--red)}.c.ok .ch{color:#2b8a3e}
+.c.ok{background:#d3f9d8}.c.ok.on{background:#b2f2bb}
+.bub{position:absolute;z-index:5;background:#fff;border:3px solid #f08c00;border-radius:18px;padding:12px 14px 10px;width:min(330px,80vw);box-shadow:0 8px 24px rgba(120,80,20,.25);display:none}
+.bub.show{display:block}
+.bub::before{content:"";position:absolute;width:16px;height:16px;background:#fff;border-left:3px solid #f08c00;border-top:3px solid #f08c00;transform:rotate(45deg);left:var(--ax,24px);top:-11px}
+.bub.up::before{top:auto;bottom:-11px;transform:rotate(225deg)}
+.bub .hd{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.pill{font-size:13px;font-weight:800;border-radius:999px;padding:3px 10px;color:#fff;background:var(--teal)}.pill.d{background:#f59f00}
+.bub .q{font-size:17px;line-height:1.6;font-weight:600}
+.bub .bt{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.bub .bt button{font-family:inherit;font-size:13px;border:1px solid #e6d3b3;background:#fffaf0;border-radius:10px;padding:6px 10px;cursor:pointer;font-weight:700;color:var(--ink)}
+.bub .x{margin-left:auto;border:none;background:none;font-size:20px;cursor:pointer;color:#aaa}
+.bub .fb{font-weight:800;min-height:0;margin-top:6px;font-size:14.5px}
+.bub.shake{animation:sh .4s}@keyframes sh{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+#ime{position:absolute;opacity:0;width:20px;height:20px;font-size:16px;border:none;padding:0;z-index:0;pointer-events:none}
+.boom{position:fixed;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:center;font-size:64px;font-weight:900;color:#f08c00;opacity:0;transition:opacity .3s;text-shadow:0 3px 0 #fff}.boom.show{opacity:1}
+</style></head><body>
+<header><span class="logo">신나는 놀이 &amp; 수학</span><h1>도전! 가로세로 낱말 퍼즐</h1>
+ <div class="bar"><span class="score" id="score"></span><button class="btn o" id="allB">전체 정답 보기</button><button class="btn r" id="resetB">처음부터</button></div></header>
+<section class="how" id="how">
+ <div class="howhd"><b>이렇게 해 보세요</b><button id="howT">접기 ▲</button></div>
+ <div class="howbody" id="howBody">
+ <ol class="steps">
+  <li><span class="no">1</span><div><b>칸 누르기</b><p>풀고 싶은 낱말의 칸을 눌러요.</p></div></li>
+  <li><span class="no">2</span><div><b>문제 읽기</b><p>말풍선에 문제와 글자 수가 나와요.</p></div></li>
+  <li><span class="no">3</span><div><b>바로 쓰기</b><p>키보드로 치면 칸에 바로 써져요.</p></div></li>
+  <li><span class="no">4</span><div><b>정답 확인</b><p>맞으면 초록색으로 바뀌어요. 딩동댕!</p></div></li>
+ </ol>
+ <div class="legend">
+  <span><i style="background:#fff3a8"></i>고른 낱말</span>
+  <span><i style="background:#ffe066;outline:2px solid #f08c00;outline-offset:-2px"></i>지금 쓸 칸</span>
+  <span><i style="background:#d3f9d8"></i>맞힌 낱말</span>
+  <span><i style="background:#dff2f1;color:#e03131;font-weight:900;font-size:11px;display:inline-flex;align-items:center;justify-content:center">가</i>정답 보기로 연 글자</span>
+  <span class="sep"></span>
+  <span>↔ 겹치는 칸은 <b>한 번 더 누르면</b> 가로·세로가 바뀌어요</span>
+ </div></div>
+</section>
+<div class="board" id="board"><div class="grid" id="grid"></div>
+ <div class="bub" id="bub"><div class="hd"><span class="pill" id="bp"></span><span id="bl" style="font-size:13px;color:#7a6a58;font-weight:700"></span><button class="x" id="bx" title="닫기">×</button></div>
+  <div class="q" id="bq"></div>
+  <div class="bt"><button id="swB">↔ 가로/세로 바꾸기</button><button id="hintB">💡 한 글자 힌트</button><button id="eraseB">⌫ 지우기</button><button id="showB">👀 정답 보기</button></div><div class="fb" id="fb"></div></div>
+ <input id="ime" autocomplete="off" autocorrect="off" spellcheck="false">
+</div>
+<div class="boom" id="boom">딩동댕! 🎉</div>
+<script>
+const W=[
+ // [번호, 방향, 행, 열, 정답, 열쇠]
+ [1,'a',0,1,'대변','다각형에서 한 각과 마주 보는 변'],
+ [2,'a',0,4,'정다면체','각 면이 모두 합동인 정다각형이고, 각 꼭짓점에 모인 면의 개수가 같은 다면체'],
+ [3,'a',1,0,'평각','크기가 180°인 각'],
+ [4,'a',3,0,'선대칭도형','한 직선을 따라 접었을 때 완전히 겹쳐지는 도형'],
+ [6,'a',5,0,'직선','양쪽 방향으로 끝없이 곧게 뻗은 선'],
+ [7,'a',8,0,'각뿔대','각뿔을 밑면에 평행한 평면으로 자를 때 생기는 두 입체도형 중에서 각뿔이 아닌 쪽의 입체도형'],
+ [10,'a',3,9,'회전체','평면도형을 한 직선을 축으로 하여 1회전 시킬 때 생기는 입체도형'],
+ [12,'a',5,6,'이등변삼각형','두 변의 길이가 같은 삼각형'],
+ [14,'a',7,6,'교선','면과 면이 만나서 생기는 선'],
+ [16,'a',8,4,'꼭짓점','다면체에서 다각형인 면의 꼭짓점, 각에서 두 반직선의 공통인 끝점'],
+ [17,'a',10,2,'동위각','서로 다른 두 직선이 다른 한 직선과 만날 때 생기는 각 중에서 같은 위치에 있는 각'],
+ [18,'a',10,7,'정십이면체','면의 모양이 정오각형인 정다면체'],
+ [1,'d',0,1,'대각','삼각형에서 한 변과 마주 보는 각'],
+ [2,'d',0,4,'정육각형','여섯 변의 길이가 모두 같고, 여섯 내각의 크기가 모두 같은 다각형'],
+ [3,'d',1,0,'평행선','한 평면 위에서 서로 만나지 않는 두 직선'],
+ [5,'d',3,1,'대각선','다각형에서 서로 이웃하지 않는 두 꼭짓점을 이은 선분'],
+ [6,'d',5,0,'직각삼각형','한 내각의 크기가 90°인 삼각형'],
+ [8,'d',6,2,'원뿔대','원뿔을 밑면에 평행한 평면으로 자를 때 생기는 두 입체도형 중에서 원뿔이 아닌 쪽의 입체도형'],
+ [9,'d',2,11,'입체도형','직육면체, 원기둥, 구처럼 한 평면 위에 있지 않은 도형'],
+ [11,'d',2,7,'수직이등분선','선분의 중점을 지나고 그 선분에 수직인 직선'],
+ [13,'d',5,9,'삼각기둥','밑면이 삼각형인 각기둥'],
+ [15,'d',7,4,'맞꼭지각','두 직선이 한 점에서 만날 때 생기는 네 각 중에서 서로 마주 보는 각'],
+ [19,'d',8,11,'사면체','면의 개수가 4개인 다면체 (정다면체 중 가장 면이 적은 것도 이 모양!)']];
+
+const R=11,Cn=12;const cells={};const words=W.map((w,i)=>{const[n,d,r,c,a,q]=w;const P=[];[...a].forEach((ch,k)=>{const rr=d=='a'?r:r+k,cc=d=='a'?c+k:c;const key=rr+','+cc;cells[key]=cells[key]||{ch,ws:[],r:rr,c:cc};cells[key].ws.push(i);P.push(key)});return{n,d,a,q,P,i}});
+const nums={};words.forEach(w=>nums[w.P[0]]=w.n);
+const $=id=>document.getElementById(id);const entry={},open=new Set(),solved=new Set();let sel=null,lastCell=null,composing=false;
+const g=$('grid');
+for(let r=0;r<R;r++)for(let c=0;c<Cn;c++){const k=r+','+c,d=document.createElement('div');d.className='c'+(cells[k]?' w':'');d.dataset.k=k;if(cells[k]){d.innerHTML=(nums[k]?`<span class="n">${nums[k]}</span>`:'')+`<span class="ch"></span>`;d.addEventListener('pointerdown',e=>{e.preventDefault();cellClick(k)})}g.appendChild(d)}
+function cellClick(k){const ws=cells[k].ws;let i;if(lastCell===k&&sel!=null&&ws.length>1&&ws.includes(sel))i=ws[(ws.indexOf(sel)+1)%ws.length];else i=ws.includes(sel)?sel:(ws.find(x=>words[x].P[0]===k)??ws[0]);lastCell=k;pick(i)}
+function word(){return words[sel]}
+function pick(i){sel=i;const w=word();$('bp').textContent=(w.d=='a'?'가로 ':'세로 ')+w.n;$('bp').className='pill'+(w.d=='d'?' d':'');$('bl').textContent=w.a.length+'글자';$('bq').textContent=w.q;$('fb').textContent='';
+ $('swB').style.display=w.P.some(k=>cells[k].ws.length>1)&&lastCell&&cells[lastCell]&&cells[lastCell].ws.length>1?'':'none';$('showB').textContent=open.has(i)?'🙈 정답 숨기기':'👀 정답 보기';
+ const ime=$('ime');{let v='';for(const k of w.P){if(!entry[k])break;v+=entry[k]}ime.value=v};placeBubble();paint();setTimeout(()=>{ime.focus({preventScroll:true})},0)}
+function placeBubble(){const w=word(),b=$('bub'),board=$('board').getBoundingClientRect();const first=document.querySelector(`[data-k="${w.P[0]}"]`).getBoundingClientRect(),last=document.querySelector(`[data-k="${w.P[w.P.length-1]}"]`).getBoundingClientRect();
+ b.classList.add('show');b.classList.remove('up');const bw=b.offsetWidth,bh=b.offsetHeight;let x,y,ax;
+ // 기본: 낱말 아래쪽에 말풍선
+ const anchorX=first.left+first.width/2-board.left;let below=last.bottom-board.top+12;if(w.d=='d'){below=last.bottom-board.top+12}
+ x=Math.max(8,Math.min(board.width-bw-8,anchorX-30));ax=anchorX-x-8;y=below;
+ if(y+bh>board.height-4){y=first.top-board.top-bh-12;b.classList.add('up')}
+ if(w.d=='d'&&y<0){y=Math.max(8,first.top-board.top)}
+ b.style.left=x+'px';b.style.top=y+'px';b.style.setProperty('--ax',Math.max(12,Math.min(bw-28,ax))+'px');
+ const ime=$('ime');ime.style.left=(first.left-board.left)+'px';ime.style.top=(first.top-board.top)+'px'}
+function paint(){const w=sel!=null?word():null;const typed=w?[...$('ime').value]:[];const curIdx=w?Math.min(typed.length,w.P.length-1):-1;
+ document.querySelectorAll('.c.w').forEach(d=>{const k=d.dataset.k,cell=cells[k];const isOpen=cell.ws.some(i=>open.has(i));const ok=cell.ws.some(i=>solved.has(i));const ch=d.querySelector('.ch');
+  ch.textContent=isOpen?cell.ch:(entry[k]||'');ch.classList.toggle('rev',isOpen&&!ok);d.classList.toggle('ok',ok);d.classList.toggle('on',!!w&&w.P.includes(k));d.classList.toggle('cur',!!w&&w.P[curIdx]===k&&!open.has(sel))});
+ $('score').textContent=`맞힌 낱말 ${solved.size} / ${words.length}`}
+const ime=$('ime');
+ime.addEventListener('compositionstart',()=>composing=true);
+ime.addEventListener('compositionend',()=>{composing=false;sync(true)});
+ime.addEventListener('input',e=>sync(!e.isComposing&&!composing));
+ime.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){sync(true,true)}if(e.key==='Escape'){closeB()}});
+function sync(final,enter){if(sel==null)return;const w=word();let v=ime.value.replace(/\s/g,'');let A=[...v];if(A.length>w.P.length){A=A.slice(0,w.P.length);if(!composing){ime.value=A.join('')}}
+ const lock=k=>cells[k].ws.some(i=>i!==sel&&solved.has(i));w.P.forEach((k,j)=>{if(lock(k))entry[k]=cells[k].ch;else entry[k]=A[j]||''});const joined=w.P.map(k=>entry[k]||'').join('');
+ if(joined===w.a&&!solved.has(sel)){solved.add(sel);$('fb').innerHTML='<span style="color:#2b8a3e">정답이에요! 👏</span>';const b=$('boom');b.classList.add('show');setTimeout(()=>b.classList.remove('show'),900)}
+ else if((final||enter)&&A.length===w.P.length&&joined!==w.a){$('fb').innerHTML='<span style="color:#e03131">아쉬워요! 다시 생각해 봐요.</span>';const b=$('bub');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}
+ else if(joined!==w.a){solved.delete(sel);if(A.length<w.P.length)$('fb').textContent=''}
+ paint()}
+$('swB').onclick=()=>{if(lastCell)cellClick(lastCell)};
+$('hintB').onclick=()=>{const w=word();const A=[...ime.value];let j=0;while(j<w.P.length&&A[j]===w.a[j])j++;if(j>=w.P.length)return;ime.value=w.a.slice(0,j+1);sync(true);ime.focus()};
+$('eraseB').onclick=()=>{const w=word();w.P.forEach(k=>{if(!cells[k].ws.some(i=>i!==sel&&solved.has(i)))entry[k]=''});solved.delete(sel);ime.value='';$('fb').textContent='';paint();ime.focus()};
+$('showB').onclick=()=>{if(open.has(sel)){open.delete(sel);$('showB').textContent='👀 정답 보기'}else{open.add(sel);$('showB').textContent='🙈 정답 숨기기'}paint()};
+function closeB(){sel=null;$('bub').classList.remove('show');ime.blur();paint()}
+$('bx').onclick=closeB;
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.board'))closeB()});
+$('allB').onclick=()=>{if(open.size===words.length){open.clear();$('allB').textContent='전체 정답 보기'}else{words.forEach(w=>open.add(w.i));$('allB').textContent='전체 정답 숨기기'}if(sel!=null)$('showB').textContent=open.has(sel)?'🙈 정답 숨기기':'👀 정답 보기';paint()};
+$('resetB').onclick=()=>{Object.keys(entry).forEach(k=>delete entry[k]);open.clear();solved.clear();$('allB').textContent='전체 정답 보기';closeB()};
+window.addEventListener('resize',()=>{if(sel!=null)placeBubble()});
+$('howT').onclick=()=>{const b=$('howBody'),h=b.style.display==='none';b.style.display=h?'':'none';$('howT').textContent=h?'접기 ▲':'펼치기 ▼'};
+paint();
+</script></body></html>
